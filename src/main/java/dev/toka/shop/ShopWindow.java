@@ -1,6 +1,7 @@
 package dev.toka.shop;
 
 import cn.nukkit.Player;
+import cn.nukkit.entity.Attribute;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerFormRespondedEvent;
@@ -21,6 +22,7 @@ import cn.nukkit.form.window.FormWindow;
 import cn.nukkit.form.window.FormWindowCustom;
 import cn.nukkit.form.window.FormWindowModal;
 import cn.nukkit.form.window.FormWindowSimple;
+import cn.nukkit.network.protocol.UpdateAttributesPacket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -52,6 +54,21 @@ final class ShopWindow implements Listener {
     void show(Player player, FormWindow window, Consumer<FormResponse> handler) {
         open.put(window, new Entry(player, handler));
         player.showFormWindow(window);
+        if (window instanceof FormWindowSimple && icons()) redrawImages(player);
+    }
+
+    /**
+     * The client often leaves the button pictures of a window blank until something makes it draw again, mostly on the first
+     * window. Sending the unchanged experience level a few times does that.
+     */
+    private void redrawImages(Player player) {
+        for (int delay : new int[]{5, 15, 30}) plugin.getServer().getScheduler().scheduleDelayedTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            var packet = new UpdateAttributesPacket();
+            packet.entityId = player.getId();
+            packet.entries = new Attribute[]{Attribute.getAttribute(Attribute.EXPERIENCE_LEVEL).setValue(player.getExperienceLevel())};
+            player.dataPacket(packet);
+        }, delay);
     }
 
     static final String BACK = "textures/ui/arrow_left", NEXT = "textures/ui/arrow_right", SEARCH = "textures/ui/magnifyingGlass", CLOSE = "textures/ui/cancel";
