@@ -94,7 +94,7 @@ public final class Main extends PluginBase {
         rebuiltParams.put("price", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPrice", "price")), code});
         rebuiltParams.put("help", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopHelp", "help")),
                 CommandParameter.newType("page", true, CommandParamType.INT)});
-        rebuiltParams.put("plain", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPlain", "reload", "admin", "my"))});
+        rebuiltParams.put("plain", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPlain", "reload", "admin", "my", "status"))});
         rebuiltParams.put("visit", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopVisit", "visit")),
                 CommandParameter.newEnum("stall", new CommandEnum("TokaShopStalls", stallNames()))});
         rebuiltParams.put("stall", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopStall", "stall")),
@@ -304,6 +304,11 @@ public final class Main extends PluginBase {
                 if (sub.equals("buy")) trade.buy(player, p, pieces, windowTax); else trade.sell(player, p, pieces);
             }
             case "reload" -> reload(sender);
+            case "status" -> {
+                if (!sender.hasPermission("tokashop.admin")) { sender.sendMessage(messages.text("shop.admin_only")); return true; }
+                writeStatus();
+                sender.sendMessage(messages.text("shop.state", getDescription().getVersion(), catalogue.all().size(), stalls == null ? 0 : stalls.book().size()));
+            }
             case "my" -> {
                 if (!(sender instanceof Player player)) return true;
                 if (stallWindow == null) sender.sendMessage(messages.text("stall.unavailable")); else stallWindow.my(player);
@@ -386,10 +391,26 @@ public final class Main extends PluginBase {
             sender.sendMessage(messages.text("help." + HELP[i][0]) + (HELP[i][1].isEmpty() ? "" : messages.text("help.admin_tag")));
     }
 
+    /** Read-only state for the administrator: plugins/tokaShop/status.json. */
+    void writeStatus() {
+        var json = new java.util.LinkedHashMap<String, Object>();
+        json.put("version", getDescription().getVersion());
+        json.put("time", java.time.Instant.now().toString());
+        json.put("items", catalogue.all().size());
+        json.put("stalls", stalls == null ? 0 : stalls.book().size());
+        try {
+            java.nio.file.Files.writeString(new File(getDataFolder(), "status.json").toPath(),
+                    new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException | RuntimeException failed) {
+            getLogger().warning("status.json: " + failed.getMessage());
+        }
+    }
+
     /** Reloads settings, language and overrides; trade, window and signs follow because they read them from here */
     void reload(CommandSender sender) {
         if (!sender.hasPermission("tokashop.admin")) { sender.sendMessage(messages.text("shop.admin_only")); return; }
         int changes = load();
+        writeStatus();
         sender.sendMessage(messages.text("shop.reloaded", catalogue.all().size(), changes));
     }
 

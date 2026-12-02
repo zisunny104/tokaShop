@@ -14,6 +14,7 @@ shop:
   price_line: "§e[Shop] §f${0}  pack of ${1}  buy ${2}  sell ${3}"
   closed: "closed"
   admin_only: "§e[Shop] §cYou need admin permission."
+  state: "§e[Shop] §7Version ${0}, ${1} items, ${2} stalls."
   reloaded: "§e[Shop] §aReloaded: ${0} products, ${1} overrides."
   changed: "§e[Shop] §a${0} updated."
   bad_price: "§e[Shop] §cA price is -1 (closed) or a whole number of 1 or more."
