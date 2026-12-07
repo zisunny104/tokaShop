@@ -10,6 +10,32 @@ Nukkit 商店插件：圖示視窗、告示牌（購買 31、回收 32、物品�
 - 消費稅：視窗購買預設 5%，告示牌 0%，稅金存入 tokaRegions 的主公有帳戶。
 - 個人商店（攤位）：玩家從背包存貨、定每個價格，庫存存在插件的資料庫（tokaStorage），貨款直接進店主帳戶，店主可離線。用告示牌（第一行 `[stall]`、第二行攤位名稱，有 tokaLand 時只能放在自己擁有或承租的領地）或 `/shop visit <攤位>` 進入，店主用 `/shop my` 管理，管理員用 `/shop stall list|close|open|remove`。設定在 `config.yml` 的 `stall`，說明見 `docs/PLAYER-SHOPS.md`。
 
-需要 tokaEconomy；tokaSigns、tokaRegions、tokaDisplay 為選用。建置：`build.ps1`。
-
 可用 `python tools/audit_prices.py Nukkit.jar src/main/resources/catalogue.json` 重跑配方稽核。若有用核心查出的物品別名對照，可用 `--probe` 納入稽核，格式為每列 `SHOP_ITEM<Tab>物品 ID<Tab>metadata<Tab>核心 ID:metadata<Tab>最大堆疊量`。
+
+## 依賴
+
+### 必要
+
+| 項目 | 用途 |
+| --- | --- |
+| Nukkit | 伺服器核心 |
+| tokaEconomy | 買賣付款 |
+
+### 選用
+
+| 項目 | 用途 |
+| --- | --- |
+| tokaDisplay | 交易的頂端提示 |
+| tokaLand | 攤位只能放在自己的領地 |
+| tokaRegions | 消費稅存入公有帳戶 |
+| tokaSigns | 商店告示牌 |
+
+jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
+
+Java 版本見 `pom.xml`。建置：`build.ps1`。
+
+## 授權
+
+以 [GNU General Public License v3.0](LICENSE) 授權。
+
+Copyright © zisunny104 與貢獻者。
