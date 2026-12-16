@@ -1,14 +1,9 @@
 name: tokaShop
 main: dev.toka.shop.Main
-version: "0.1.24"
+version: "0.1.25"
 api: ["1.0.4"]
 load: POSTWORLD
 softdepend: [tokaEconomy, tokaSigns, tokaRegions, tokaDisplay, tokaProfiles]
-commands:
-  shop:
-    description: 商店
-    usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
-    permission: tokashop.use
 permissions:
   tokashop.use:
     description: 使用商店

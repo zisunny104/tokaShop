@@ -187,3 +187,7 @@ log:
   stall_sale: "§b攤位 §a${0}§b：§a${1}§b 買 §a${2}§b × §a${3}§b，§a${4}"
   stall_payout_failed: "§e攤位 §a${0}§e 的貨款 §a${1}§e 還沒入帳（§a${2}§e），稍後重試"
   stall_refund_failed: "§c攤位退款失敗：買家 §a${0}§c，§a${1}§c，操作 §a${2}"
+registration:
+  shop:
+    description: "商店"
+    usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"

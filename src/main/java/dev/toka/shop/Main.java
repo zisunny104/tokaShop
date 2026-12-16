@@ -36,6 +36,7 @@ public final class Main extends PluginBase {
     @Override public void onEnable() {
         saveDefaultConfig();
         readSettings();
+        registerCommand("shop", "tokashop.use", messages.text("registration.shop.description"), messages.text("registration.shop.usage"));
         try (var in = getResource("catalogue.json")) {
             shipped = Catalogue.read(in);
         } catch (IOException | RuntimeException error) {
@@ -437,4 +438,15 @@ public final class Main extends PluginBase {
     }
 
     private String price(long value) { return value > 0 ? String.valueOf(value) : messages.text("shop.closed"); }
+
+    /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
+    private void registerCommand(String name, String permission, String description, String usage, String... aliases) {
+        if (getCommand(name) != null) return;
+        var command = new cn.nukkit.command.PluginCommand<>(name, this);
+        command.setDescription(description);
+        command.setUsage(usage);
+        if (permission != null) command.setPermission(permission);
+        if (aliases.length > 0) command.setAliases(aliases);
+        getServer().getCommandMap().register(getDescription().getName(), command);
+    }
 }

@@ -187,3 +187,7 @@ log:
   stall_sale: "§bStall §a${0}§b: §a${1}§b bought §a${2}§b x §a${3}§b for §a${4}"
   stall_payout_failed: "§eStall §a${0}§e: the payment of §a${1}§e is not in yet (§a${2}§e), will retry"
   stall_refund_failed: "§cStall refund failed: buyer §a${0}§c, §a${1}§c, operation §a${2}"
+registration:
+  shop:
+    description: "Shop"
+    usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
