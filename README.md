@@ -12,6 +12,19 @@ Nukkit 商店插件：圖示視窗、告示牌（購買 31、回收 32、物品�
 
 可用 `python tools/audit_prices.py Nukkit.jar src/main/resources/catalogue.json` 重跑配方稽核。若有用核心查出的物品別名對照，可用 `--probe` 納入稽核，格式為每列 `SHOP_ITEM<Tab>物品 ID<Tab>metadata<Tab>核心 ID:metadata<Tab>最大堆疊量`。
 
+## 指令
+
+| 指令 | 說明 |
+| --- | --- |
+| `/shop` | 開啟商店視窗 |
+| `/shop buy\|sell <代碼> [個數]` | 購買、賣出，不寫個數就是一組 |
+| `/shop price <代碼>` | 查詢價格 |
+| `/shop my`、`/shop visit <攤位>` | 管理自己的攤位、逛攤位 |
+| `/shop admin` | 價格管理視窗（管理員） |
+| `/shop set <代碼> <買價> <賣價>` | 設定每組價格，-1 為關閉那一邊（管理員） |
+| `/shop enable\|disable <代碼>` | 開放、停用品項（管理員） |
+| `/shop status`、`/shop reload` | 查看狀態、重讀設定（管理員） |
+
 ## 依賴
 
 ### 必要
