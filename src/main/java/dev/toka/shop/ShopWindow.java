@@ -52,8 +52,9 @@ final class ShopWindow implements Listener {
     String text(String key, Object... args) { return plugin.messages().text(key, args); }
 
     void show(Player player, FormWindow window, Consumer<FormResponse> handler) {
+        if (player.showFormWindow(window) < 0) return;
+        synchronized (open) { open.values().removeIf(e -> e.player() == player); }
         open.put(window, new Entry(player, handler));
-        player.showFormWindow(window);
         if (window instanceof FormWindowSimple && icons()) redrawImages(player);
     }
 
