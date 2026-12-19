@@ -156,6 +156,7 @@ final class Stalls {
 
     /** The lang key of what stops this purchase now, or null when it can go ahead */
     private String problem(Player buyer, Stall stall, String key, int pieces, long seenPrice) {
+        if (!buyer.hasPermission("tokashop.use")) return "shop.no_permission";
         if (book.byId(stall.id) != stall || !selling(stall)) return "stall.closed_now";
         Stock.Line line = stall.stock.find(key);
         if (line == null || line.count() < pieces) return "stall.short";
@@ -170,6 +171,7 @@ final class Stalls {
 
     /** Pieces are checked and the money taken first; stock goes down and the items arrive only after the payment succeeded */
     void buy(Player buyer, Stall stall, String key, int pieces, long seenPrice) {
+        if (!plugin.requireUse(buyer)) return;
         var m = plugin.messages();
         if (!plugin.money().present()) { say(buyer, "shop.no_economy"); return; }
         if (buyer.getUniqueId().equals(stall.owner)) { say(buyer, "stall.own_stall"); return; }

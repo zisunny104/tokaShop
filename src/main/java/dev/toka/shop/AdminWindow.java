@@ -69,7 +69,9 @@ final class AdminWindow {
     /** Prices and an enabled switch for one product; a product switched off still shows the prices it has when switched on again */
     private void edit(Player player, Product listed, Runnable back) {
         if (!allowed(player)) return;
-        Product p = plugin.enabledView(listed);
+        Product seen = plugin.catalogue().get(listed.key());
+        if (seen == null) { back.run(); return; }
+        Product p = plugin.enabledView(seen);
         var window = new FormWindowCustom(p.key());
         window.addElement(new ElementHeader(p.name(plugin.language())));
         String names = String.join(" / ", new java.util.TreeMap<>(p.names()).values());
@@ -80,6 +82,8 @@ final class AdminWindow {
         window.addElement(new ElementToggle(ui.text("window.admin_enabled"), !plugin.disabledByOverride(p)));
         ui.show(player, window, r -> {
             if (!(r instanceof FormResponseCustom c)) return;
+            if (!allowed(player)) return;
+            if (!java.util.Objects.equals(plugin.catalogue().get(seen.key()), seen)) { player.sendMessage(ui.text("shop.quote_changed")); back.run(); return; }
             String buy = c.getInputResponse(3) == null ? "" : c.getInputResponse(3), sell = c.getInputResponse(4) == null ? "" : c.getInputResponse(4);
             if (plugin.change(player, p, buy, sell, c.getToggleResponse(5))) back.run(); else edit(player, listed, back);
         });

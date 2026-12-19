@@ -36,7 +36,7 @@ public final class Main extends PluginBase {
     @Override public void onEnable() {
         saveDefaultConfig();
         readSettings();
-        registerCommand("shop", "tokashop.use", messages.text("registration.shop.description"), messages.text("registration.shop.usage"));
+        registerCommand("shop", "tokashop.use;tokashop.admin;tokashop.stall", messages.text("registration.shop.description"), messages.text("registration.shop.usage"));
         try (var in = getResource("catalogue.json")) {
             shipped = Catalogue.read(in);
         } catch (IOException | RuntimeException error) {
@@ -268,14 +268,28 @@ public final class Main extends PluginBase {
         } catch (ReflectiveOperationException | LinkageError | IllegalArgumentException absent) { return null; }
     }
 
+    boolean requireUse(Player player) {
+        if (player.hasPermission("tokashop.use")) return true;
+        player.sendMessage(messages.text("shop.no_permission"));
+        return false;
+    }
+
+    boolean requireAccess(Player player) {
+        if (player.hasPermission("tokashop.use") || player.hasPermission("tokashop.admin") || player.hasPermission("tokashop.stall")) return true;
+        player.sendMessage(messages.text("shop.no_permission"));
+        return false;
+    }
+
     /** Buying and selling for other plugins (signs, windows) */
     public void buy(Player player, String key, int pieces, boolean sign) {
+        if (!requireUse(player)) return;
         Product p = catalogue.get(key);
         if (p == null) { player.sendMessage(messages.text("shop.unknown", key)); return; }
         trade.buy(player, p, pieces, sign ? signTax : windowTax);
     }
 
     public void sell(Player player, String key, int pieces) {
+        if (!requireUse(player)) return;
         Product p = catalogue.get(key);
         if (p == null) { player.sendMessage(messages.text("shop.unknown", key)); return; }
         trade.sell(player, p, pieces);
@@ -287,6 +301,7 @@ public final class Main extends PluginBase {
             return true;
         }
         String sub = args[0].toLowerCase(java.util.Locale.ROOT);
+        if (java.util.Set.of("price", "buy", "sell", "visit").contains(sub) && !sender.hasPermission("tokashop.use")) { sender.sendMessage(messages.text("shop.no_permission")); return true; }
         switch (sub) {
             case "price" -> {
                 Product p = args.length > 1 ? catalogue.get(args[1].toUpperCase(java.util.Locale.ROOT)) : null;

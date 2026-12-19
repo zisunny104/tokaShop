@@ -54,6 +54,7 @@ final class StallWindow {
 
     /** Every stall that is selling now, by name */
     void browse(Player player, int page) {
+        if (!plugin.requireUse(player)) return;
         List<Stall> open = stalls.book().all().stream().filter(stalls::selling).sorted(java.util.Comparator.comparing(s -> s.name.toLowerCase(java.util.Locale.ROOT))).toList();
         int per = plugin.perPage();
         int pages = Paging.pages(open.size(), per);
@@ -76,12 +77,14 @@ final class StallWindow {
     // ---- visitors -------------------------------------------------------------------------
 
     void visit(Player player, Stall stall) {
+        if (!plugin.requireUse(player)) return;
         stalls.recheck(stall);
         if (!stalls.selling(stall)) { tell(player, "stall.closed_now", stall.name); return; }
         list(player, stall, "", 0);
     }
 
     private void list(Player player, Stall stall, String word, int page) {
+        if (!plugin.requireUse(player)) return;
         if (!stalls.selling(stall)) { tell(player, "stall.closed_now", stall.name); return; }
         List<Stock.Line> found = stall.stock.search(word);
         int per = plugin.perPage();
@@ -115,6 +118,7 @@ final class StallWindow {
     }
 
     private void product(Player player, Stall stall, String key, Runnable back) {
+        if (!plugin.requireUse(player)) return;
         Stock.Line line = stall.stock.find(key);
         if (line == null || !stalls.selling(stall)) { tell(player, line == null ? "stall.short" : "stall.closed_now", stall.name); back.run(); return; }
         int stack = StallItems.stackSize(line);
@@ -142,6 +146,7 @@ final class StallWindow {
     }
 
     private void confirm(Player player, Stall stall, String key, int pieces, Runnable back) {
+        if (!plugin.requireUse(player)) return;
         Stock.Line line = stall.stock.find(key);
         if (line == null || line.count() < pieces || !stalls.selling(stall)) { tell(player, "stall.short", stall.name); back.run(); return; }
         long total = StallRules.total(line.price(), pieces);
@@ -161,6 +166,7 @@ final class StallWindow {
 
     /** Whether the player still owns the stall; says so when not */
     private boolean own(Player player, Stall stall) {
+        if (!allowed(player)) return false;
         if (stalls.book().byId(stall.id) == stall && stall.owner.equals(player.getUniqueId())) return true;
         tell(player, "stall.not_yours");
         return false;
@@ -200,6 +206,7 @@ final class StallWindow {
         window.addElement(new ElementInput(text("stall.name_box", StallRules.NAME_MAX), "", ""));
         ui.show(player, window, r -> {
             if (!(r instanceof FormResponseCustom c)) return;
+            if (!allowed(player)) return;
             String name = input(c, 1);
             Stall made = stalls.book().create(player.getUniqueId(), player.getName(), name, stalls.maxPerPlayer());
             if (made == null) {

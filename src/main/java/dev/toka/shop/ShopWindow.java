@@ -90,22 +90,27 @@ final class ShopWindow implements Listener {
     }
 
     void open(Player player) {
+        if (!plugin.requireAccess(player)) return;
         List<ElementButton> buttons = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
-        for (var category : Catalogue.LAYOUT.entrySet()) {
-            String icon = categoryIcon(category.getKey());
-            if (icon == null) for (String section : category.getValue()) {
-                var families = plugin.catalogue().families(section);
-                if (!families.isEmpty() && families.get(0).first().icon() != null) { icon = families.get(0).first().icon(); break; }
+        if (player.hasPermission("tokashop.use")) {
+            for (var category : Catalogue.LAYOUT.entrySet()) {
+                String icon = categoryIcon(category.getKey());
+                if (icon == null) for (String section : category.getValue()) {
+                    var families = plugin.catalogue().families(section);
+                    if (!families.isEmpty() && families.get(0).first().icon() != null) { icon = families.get(0).first().icon(); break; }
+                }
+                buttons.add(button(category.getKey(), icon));
+                actions.add(() -> sections(player, category.getKey()));
             }
-            buttons.add(button(category.getKey(), icon));
-            actions.add(() -> sections(player, category.getKey()));
+            buttons.add(button(text("window.search"), SEARCH));
+            actions.add(() -> search(player, ""));
         }
-        buttons.add(button(text("window.search"), SEARCH));
-        actions.add(() -> search(player, ""));
-        if (stalls != null) {
+        if (stalls != null && player.hasPermission("tokashop.use")) {
             buttons.add(button(text("stall.browse"), null));
             actions.add(() -> stalls.browse(player, 0));
+        }
+        if (stalls != null && player.hasPermission("tokashop.stall")) {
             buttons.add(button(text("stall.my_title"), null));
             actions.add(() -> stalls.my(player));
         }
@@ -127,6 +132,7 @@ final class ShopWindow implements Listener {
     }
 
     private void sections(Player player, String category) {
+        if (!plugin.requireUse(player)) return;
         List<String> sections = Catalogue.LAYOUT.get(category);
         if (sections.size() == 1) { families(player, category, sections.get(0), 0); return; }
         List<ElementButton> buttons = new ArrayList<>();
@@ -142,6 +148,7 @@ final class ShopWindow implements Listener {
     }
 
     private void families(Player player, String category, String section, int page) {
+        if (!plugin.requireUse(player)) return;
         List<Catalogue.Family> all = plugin.catalogue().families(section).stream().filter(f -> f.members().stream().anyMatch(p -> p.canBuy() || p.canSell())).toList();
         int per = plugin.perPage();
         int pages = Paging.pages(all.size(), per);
@@ -167,6 +174,7 @@ final class ShopWindow implements Listener {
     }
 
     private void search(Player player, String word) {
+        if (!plugin.requireUse(player)) return;
         var window = new FormWindowCustom(text("window.search"));
         window.addElement(new ElementInput(text("window.search_hint"), "", word));
         show(player, window, r -> {
@@ -178,6 +186,7 @@ final class ShopWindow implements Listener {
     }
 
     private void results(Player player, String word, int page) {
+        if (!plugin.requireUse(player)) return;
         var found = plugin.catalogue().search(word, 200).stream().filter(p -> p.canBuy() || p.canSell()).toList();
         // matches are shown family by family, as everywhere else
         var grouped = new java.util.LinkedHashMap<String, List<Product>>();
@@ -203,7 +212,8 @@ final class ShopWindow implements Listener {
 
     /** One family: which variant, buy or sell, how many packs */
     private void item(Player player, Catalogue.Family family, Runnable back) {
-        List<Product> members = family.members().stream().filter(p -> p.canBuy() || p.canSell()).toList();
+        if (!plugin.requireUse(player)) return;
+        List<Product> members = family.members().stream().map(p -> plugin.catalogue().get(p.key())).filter(java.util.Objects::nonNull).filter(p -> p.canBuy() || p.canSell()).toList();
         if (members.isEmpty()) { back.run(); return; }
         var window = new FormWindowCustom(text("window.title"));
         Product first = members.get(0);
@@ -255,11 +265,13 @@ final class ShopWindow implements Listener {
     }
 
     private void confirm(Player player, Catalogue.Family family, Product product, boolean buying, int packs, Runnable back) {
+        if (!plugin.requireUse(player)) return;
         if (buying ? !product.canBuy() : !product.canSell()) {
             player.sendMessage(text(buying ? "shop.closed_buy" : "shop.closed_sell", product.name(plugin.language())));
             item(player, family, back);
             return;
         }
+        TradeQuote quote = new TradeQuote(product, buying, plugin.windowTax());
         int pieces = packs * product.pack();
         long total = buying ? Pricing.buyTotal(product.buy(), product.pack(), pieces) : Pricing.sellTotal(product.sell(), product.pack(), pieces);
         long tax = buying ? Pricing.tax(total, plugin.windowTax()) : 0;
@@ -268,13 +280,25 @@ final class ShopWindow implements Listener {
         show(player, window, r -> {
             if (!(r instanceof FormResponseModal m)) return;
             if (m.getClickedButtonId() != 0) { item(player, family, back); return; }
+            if (!plugin.requireUse(player)) return;
+            if (!quote.matches(plugin.catalogue().get(product.key()), plugin.windowTax())) {
+                player.sendMessage(text("shop.quote_changed"));
+                back.run();
+                return;
+            }
             if (buying) plugin.buy(player, product.key(), pieces, false); else plugin.sell(player, product.key(), pieces);
         });
     }
 
     @EventHandler public void onResponse(PlayerFormRespondedEvent event) {
-        Entry entry = open.remove(event.getWindow());
+        Entry entry;
+        synchronized (open) {
+            entry = open.get(event.getWindow());
+            if (entry == null || entry.player() != event.getPlayer()) return;
+            open.remove(event.getWindow());
+        }
         if (entry == null || entry.player() != event.getPlayer() || event.wasClosed() || event.getResponse() == null) return;
+        if (!plugin.requireAccess(event.getPlayer())) return;
         entry.handler().accept(event.getResponse());
     }
 

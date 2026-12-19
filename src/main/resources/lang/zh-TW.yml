@@ -1,4 +1,6 @@
 shop:
+  no_permission: "§e[商店] §c你沒有使用此功能的權限。"
+  quote_changed: "§e[商店] §c商品價格、規格或稅率已變更，尚未交易，請重新選擇並確認。"
   no_economy: "§e[商店] §c經濟系統目前無法使用。"
   unknown: "§e[商店] §c找不到這個品項：${0}"
   closed_buy: "§e[商店] §c${0} 目前不販售。"
