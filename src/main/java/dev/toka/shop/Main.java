@@ -95,7 +95,7 @@ public final class Main extends PluginBase {
         rebuiltParams.put("price", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPrice", "price")), code});
         rebuiltParams.put("help", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopHelp", "help")),
                 CommandParameter.newType("page", true, CommandParamType.INT)});
-        rebuiltParams.put("plain", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPlain", "reload", "admin", "my", "status"))});
+        rebuiltParams.put("plain", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopPlain", "menu", "reload", "admin", "my", "status"))});
         rebuiltParams.put("visit", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopVisit", "visit")),
                 CommandParameter.newEnum("stall", new CommandEnum("TokaShopStalls", stallNames()))});
         rebuiltParams.put("stall", new CommandParameter[]{CommandParameter.newEnum("action", new CommandEnum("TokaShopStall", "stall")),
@@ -297,19 +297,27 @@ public final class Main extends PluginBase {
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            if (sender instanceof Player player) window.open(player); else sender.sendMessage(messages.text("shop.usage"));
+            sender.sendMessage(messages.text("entry.description"));
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokashop.use"))) sender.sendMessage(messages.text("entry.menu"));
+            sender.sendMessage(messages.text("entry.help"));
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokashop.admin"))) sender.sendMessage(messages.text("entry.admin"));
             return true;
         }
         String sub = args[0].toLowerCase(java.util.Locale.ROOT);
         if (java.util.Set.of("price", "buy", "sell", "visit").contains(sub) && !sender.hasPermission("tokashop.use")) { sender.sendMessage(messages.text("shop.no_permission")); return true; }
         switch (sub) {
+            case "menu" -> {
+                if (args.length != 1) { help(sender,1); return true; }
+                if (!sender.hasPermission("tokashop.use")) { sender.sendMessage(messages.text("shop.no_permission")); return true; }
+                if (sender instanceof Player player) window.open(player); else sender.sendMessage(messages.text("entry.playerOnly"));
+            }
             case "price" -> {
                 Product p = args.length > 1 ? catalogue.get(args[1].toUpperCase(java.util.Locale.ROOT)) : null;
                 if (p == null) { sender.sendMessage(messages.text("shop.unknown", args.length > 1 ? args[1] : "")); return true; }
                 sender.sendMessage(messages.text("shop.price_line", p.name(language), p.pack(), price(p.buy()), price(p.sell())));
             }
             case "buy", "sell" -> {
-                if (!(sender instanceof Player player)) return true;
+                if (!(sender instanceof Player player)) { sender.sendMessage(messages.text("entry.playerOnly")); return true; }
                 Product p = args.length > 1 ? catalogue.get(args[1].toUpperCase(java.util.Locale.ROOT)) : null;
                 if (p == null) { sender.sendMessage(messages.text("shop.unknown", args.length > 1 ? args[1] : "")); return true; }
                 int pieces = p.pack();
@@ -326,11 +334,11 @@ public final class Main extends PluginBase {
                 sender.sendMessage(messages.text("shop.state", getDescription().getVersion(), catalogue.all().size(), stalls == null ? 0 : stalls.book().size()));
             }
             case "my" -> {
-                if (!(sender instanceof Player player)) return true;
+                if (!(sender instanceof Player player)) { sender.sendMessage(messages.text("entry.playerOnly")); return true; }
                 if (stallWindow == null) sender.sendMessage(messages.text("stall.unavailable")); else stallWindow.my(player);
             }
             case "visit" -> {
-                if (!(sender instanceof Player player)) return true;
+                if (!(sender instanceof Player player)) { sender.sendMessage(messages.text("entry.playerOnly")); return true; }
                 if (stalls == null) { sender.sendMessage(messages.text("stall.unavailable")); return true; }
                 String name = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
                 Stall stall = findStall(name);
@@ -340,7 +348,7 @@ public final class Main extends PluginBase {
             }
             case "stall" -> stallAdmin(sender, args);
             case "admin" -> {
-                if (!(sender instanceof Player player)) return true;
+                if (!(sender instanceof Player player)) { sender.sendMessage(messages.text("entry.playerOnly")); return true; }
                 if (!sender.hasPermission("tokashop.admin")) { sender.sendMessage(messages.text("shop.admin_only")); return true; }
                 admin.open(player);
             }

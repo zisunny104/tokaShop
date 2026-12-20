@@ -152,7 +152,7 @@ stall:
 help:
   header: "§e[商店] §f說明 第 ${0}/${1} 頁 /shop help <頁>"
   admin_tag: " §c[管理員]"
-  open: "§7/shop §f開啟商店視窗"
+  open: "§7/shop menu §f開啟商店視窗"
   buy: "§7/shop buy <代碼> [個數] §f購買，不寫個數就是一組"
   sell: "§7/shop sell <代碼> [個數] §f賣出，不寫個數就是一組"
   price: "§7/shop price <代碼> §f查詢價格"
@@ -192,7 +192,7 @@ log:
 registration:
   shop:
     description: "商店"
-    usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
+    usage: "/shop [menu|help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
 
 adminMenu:
   products: "商品與價格"
@@ -202,3 +202,11 @@ adminMenu:
   unlock: "解除管理員停用"
   remove: "移除空攤位"
   confirm: "確定移除 ${0}？僅能移除沒有庫存與待結算款項的攤位。"
+
+
+entry:
+  description: '商店、交易與玩家攤位。'
+  help: '/shop help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'
+  menu: '/shop menu 開啟一般視窗'
+  admin: '/shop admin 開啟管理視窗'

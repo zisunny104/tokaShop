@@ -152,7 +152,7 @@ stall:
 help:
   header: "§e[Shop] §fHelp  page ${0}/${1}  /shop help <page>"
   admin_tag: " §c[admin]"
-  open: "§7/shop §fopen the shop window"
+  open: "§7/shop menu §fopen the shop window"
   buy: "§7/shop buy <code> [pieces] §fbuy; without a number it is one pack"
   sell: "§7/shop sell <code> [pieces] §fsell; without a number it is one pack"
   price: "§7/shop price <code> §fshow the price"
@@ -192,7 +192,7 @@ log:
 registration:
   shop:
     description: "Shop"
-    usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
+    usage: "/shop [menu|help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
 
 adminMenu:
   products: "Products and prices"
@@ -202,3 +202,11 @@ adminMenu:
   unlock: "Remove administrator lock"
   remove: "Remove empty stall"
   confirm: "Remove ${0}? Only stalls without stock or pending payouts can be removed."
+
+
+entry:
+  description: 'Shops, trading and player stalls.'
+  help: '/shop help View commands'
+  playerOnly: 'This command is only available in game.'
+  menu: '/shop menu Open player menu'
+  admin: '/shop admin Open administration'
