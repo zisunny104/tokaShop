@@ -357,7 +357,15 @@ public final class Main extends PluginBase {
         return true;
     }
 
-    /** /shop stall list | close <name> | open <name> | remove <name> [force] */
+    Stalls stalls() { return stalls; }
+
+    void manageStall(Player player, String id, String action) {
+        if (!player.hasPermission("tokashop.admin")) { player.sendMessage(messages.text("shop.admin_only")); return; }
+        Stall current = stalls == null ? null : stalls.book().byId(id);
+        if (current == null) { player.sendMessage(messages.text("stall.unavailable")); return; }
+        stallAction(player, current, action, false);
+    }
+
     private void stallAdmin(CommandSender sender, String[] args) {
         if (!sender.hasPermission("tokashop.admin")) { sender.sendMessage(messages.text("shop.admin_only")); return; }
         if (stalls == null) { sender.sendMessage(messages.text("stall.unavailable")); return; }
@@ -370,10 +378,15 @@ public final class Main extends PluginBase {
             return;
         }
         if (!what.equals("close") && !what.equals("open") && !what.equals("remove")) { sender.sendMessage(messages.text("shop.usage")); return; }
-        boolean force = args.length > 2 && args[args.length - 1].equalsIgnoreCase("force");
+        boolean force = what.equals("remove") && args.length > 3 && args[args.length - 1].equalsIgnoreCase("force")
+                && findStall(String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length))) == null;
         String name = String.join(" ", java.util.Arrays.copyOfRange(args, 2, force ? args.length - 1 : args.length));
         Stall stall = findStall(name);
         if (stall == null) { sender.sendMessage(messages.text("stall.unknown", StallRules.cleanName(name))); return; }
+        stallAction(sender, stall, what, force);
+    }
+
+    private void stallAction(CommandSender sender, Stall stall, String what, boolean force) {
         if (what.equals("remove")) {
             if ((!stall.stock.empty() || !stall.owed.isEmpty()) && !force) { sender.sendMessage(messages.text("stall.admin_not_empty", stall.name)); return; }
             stalls.book().remove(stall);

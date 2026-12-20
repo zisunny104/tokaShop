@@ -12,7 +12,7 @@ import cn.nukkit.form.window.FormWindowCustom;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Price management for admins: a searchable, paged product list and a form per product. Every write goes through {@link Main#change}. */
+/** Administrator navigation for prices and stalls. Writes use the command validation paths. */
 final class AdminWindow {
     private final Main plugin;
     private final ShopWindow ui;
@@ -28,7 +28,71 @@ final class AdminWindow {
         return false;
     }
 
-    void open(Player player) { list(player, "", 0); }
+    void open(Player player) {
+        if (!allowed(player)) return;
+        List<ElementButton> buttons = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        buttons.add(ui.button(ui.text("window.back"), ShopWindow.BACK)); actions.add(() -> ui.open(player));
+        buttons.add(ui.button(ui.text("adminMenu.products"), null)); actions.add(() -> list(player, "", 0));
+        if (plugin.stalls() != null) {
+            buttons.add(ui.button(ui.text("adminMenu.stalls"), null)); actions.add(() -> stalls(player, "", 0));
+        }
+        ui.menu(player, ui.text("window.admin_title"), "", buttons, actions);
+    }
+
+    private void stalls(Player player, String query, int page) {
+        if (!allowed(player)) return;
+        Stalls service = plugin.stalls();
+        if (service == null) { open(player); return; }
+        var found = service.book().all().stream()
+                .filter(s -> (s.name + " " + s.ownerName).toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT)))
+                .sorted(java.util.Comparator.comparing((Stall s) -> s.name, String.CASE_INSENSITIVE_ORDER).thenComparing(s -> s.id)).toList();
+        int per = Math.min(8, plugin.perPage());
+        int pages = Paging.pages(found.size(), per), current = Paging.clamp(page, pages);
+        List<ElementButton> buttons = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        buttons.add(ui.button(ui.text("window.back"), ShopWindow.BACK)); actions.add(() -> open(player));
+        buttons.add(ui.button(ui.text("window.search"), ShopWindow.SEARCH)); actions.add(() -> {
+            if (!allowed(player)) return;
+            var form = new FormWindowCustom(ui.text("window.search"));
+            form.addElement(new ElementInput(ui.text("adminMenu.search"), "", query));
+            ui.show(player, form, r -> {
+                if (r instanceof FormResponseCustom c) stalls(player, c.getInputResponse(0) == null ? "" : c.getInputResponse(0).trim(), 0);
+            });
+        });
+        for (var stall : found.subList(Paging.from(current, per), Paging.to(current, per, found.size()))) {
+            buttons.add(ui.button(stall.name + "\n" + stall.ownerName + " · " + ui.text("stall.state_" + service.state(stall)), null));
+            actions.add(() -> stall(player, stall.id, query, current));
+        }
+        if (current > 0) { buttons.add(ui.button(ui.text("window.prev"), ShopWindow.BACK)); actions.add(() -> stalls(player, query, current - 1)); }
+        if (current + 1 < pages) { buttons.add(ui.button(ui.text("window.next"), ShopWindow.NEXT)); actions.add(() -> stalls(player, query, current + 1)); }
+        ui.menu(player, ui.text("adminMenu.stalls"), ui.text("window.list_text", found.size(), current + 1, pages), buttons, actions);
+    }
+
+    private void stall(Player player, String id, String query, int page) {
+        if (!allowed(player)) return;
+        Stalls service = plugin.stalls();
+        Stall stall = service == null ? null : service.book().byId(id);
+        if (stall == null) { stalls(player, query, page); return; }
+        List<ElementButton> buttons = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        buttons.add(ui.button(ui.text("window.back"), ShopWindow.BACK)); actions.add(() -> stalls(player, query, page));
+        boolean locked = stall.locked;
+        buttons.add(ui.button(ui.text(locked ? "adminMenu.unlock" : "adminMenu.lock"), null));
+        actions.add(() -> { plugin.manageStall(player, id, locked ? "open" : "close"); stall(player, id, query, page); });
+        if (stall.stock.empty() && stall.owed.isEmpty()) {
+            buttons.add(ui.button(ui.text("adminMenu.remove"), ShopWindow.CLOSE));
+            actions.add(() -> {
+                if (!allowed(player)) return;
+                var confirm = new cn.nukkit.form.window.FormWindowModal(ui.text("adminMenu.remove"), ui.text("adminMenu.confirm", stall.name), ui.text("adminMenu.remove"), ui.text("window.back"));
+                ui.show(player, confirm, r -> {
+                    if (r instanceof cn.nukkit.form.response.FormResponseModal m && m.getClickedButtonId() == 0) plugin.manageStall(player, id, "remove");
+                    stalls(player, query, page);
+                });
+            });
+        }
+        ui.menu(player, stall.name, ui.text("stall.admin_line", stall.name, stall.ownerName, ui.text("stall.state_" + service.state(stall)), stall.stock.size(), plugin.amount(stall.income)), buttons, actions);
+    }
 
     private void list(Player player, String word, int page) {
         if (!allowed(player)) return;
@@ -39,7 +103,7 @@ final class AdminWindow {
         List<ElementButton> buttons = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         buttons.add(ui.button(ui.text("window.back"), ShopWindow.BACK));
-        actions.add(() -> ui.open(player));
+        actions.add(() -> open(player));
         buttons.add(ui.button(ui.text("window.search"), ShopWindow.SEARCH));
         actions.add(() -> search(player, word));
         buttons.add(ui.button(ui.text("window.reload"), "textures/ui/refresh_light"));

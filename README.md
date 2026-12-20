@@ -70,3 +70,5 @@ Java 版本見 `pom.xml`。建置：`build.ps1`。
 以 [GNU General Public License v3.0](LICENSE) 授權。
 
 Copyright © zisunny104 與貢獻者。
+
+`/shop admin` 開啟管理選單，可進入「商品與價格」或「攤位管理」。攤位清單可搜尋名稱與店主、分頁查看，並提供停用、解除停用及移除空攤位。移除需確認，送出時會再次檢查庫存與待結算款項；介面不提供強制移除。

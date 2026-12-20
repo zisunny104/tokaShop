@@ -193,3 +193,12 @@ registration:
   shop:
     description: "商店"
     usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
+
+adminMenu:
+  products: "商品與價格"
+  stalls: "攤位管理"
+  search: "搜尋攤位名稱或店主"
+  lock: "停用攤位"
+  unlock: "解除管理員停用"
+  remove: "移除空攤位"
+  confirm: "確定移除 ${0}？僅能移除沒有庫存與待結算款項的攤位。"

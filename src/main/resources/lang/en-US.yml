@@ -193,3 +193,12 @@ registration:
   shop:
     description: "Shop"
     usage: "/shop [help|buy|sell|price|my|visit|stall|set|enable|disable|admin|reload]"
+
+adminMenu:
+  products: "Products and prices"
+  stalls: "Manage stalls"
+  search: "Search stall or owner name"
+  lock: "Disable stall"
+  unlock: "Remove administrator lock"
+  remove: "Remove empty stall"
+  confirm: "Remove ${0}? Only stalls without stock or pending payouts can be removed."
