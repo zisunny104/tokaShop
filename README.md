@@ -14,6 +14,16 @@ Nukkit 商店插件：圖示視窗、告示牌（`buy` 購買、`sell` 回收、
 
 可用 `python tools/audit_prices.py Nukkit.jar src/main/resources/catalogue.json` 重跑配方稽核。若有用核心查出的物品別名對照，可用 `--probe` 納入稽核，格式為每列 `SHOP_ITEM<Tab>物品 ID<Tab>metadata<Tab>核心 ID:metadata<Tab>最大堆疊量`。
 
+## 告示牌
+
+需要 tokaSigns。第一行寫類型、第二行寫商品代碼，第三、四行留空；建立權限為 `tokaSigns.type.<類型>`（預設 OP）。
+
+| 第一行 | 第二行 | 點擊 |
+| --- | --- | --- |
+| `buy`（或 `b`） | 商品代碼 | 購買一組 |
+| `sell`（或 `s`） | 商品代碼 | 賣出一組 |
+| `item` | 留空 | 開啟商店視窗 |
+
 ## 權限與確認
 
 | 權限 | 可用功能 |
