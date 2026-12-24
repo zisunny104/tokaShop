@@ -210,3 +210,20 @@ entry:
   playerOnly: '只能在遊戲內使用。'
   menu: '/shop menu 開啟一般視窗'
   admin: '/shop admin 開啟管理視窗'
+signType:
+  buy:
+    name: "購買商品"
+    guide: "牌子第一行寫 buy（或 b），第二行寫商品代碼，第三、四行留空。\n牌面顯示商品、數量與價格，點一下購買一份。"
+  sell:
+    name: "回收商品"
+    guide: "牌子第一行寫 sell（或 s），第二行寫商品代碼，第三、四行留空。\n點一下賣出背包裡的一份。"
+  item:
+    name: "物品管理"
+    guide: "牌子第一行寫 item，其餘留空。\n點一下開啟商店視窗。"
+signFace:
+  buy: "§r§6⦋購買⦌§r"
+  sell: "§r§e⦋回收⦌§r"
+  item: "§r§a⦋物品管理⦌§r"
+  price:
+    buy: "§f§a${0}個 §b${1}銀幣"
+    sell: "§f§e${0}個 §b${1}銀幣"

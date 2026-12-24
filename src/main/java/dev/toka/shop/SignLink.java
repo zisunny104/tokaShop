@@ -7,15 +7,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Shop signs, through tokaSigns by reflection: 31 buys one pack, 32 sells one pack, 33 opens the shop window. A sign keeps its product in
+ * Shop signs, through tokaSigns by reflection: buy buys one pack, sell sells one pack, item opens the shop window. A sign keeps its product in
  * its code, which is either a product code or one of the barcodes of the old shop (barcodes.json maps those to product codes).
  */
 final class SignLink {
-    static final int BUY = 31, SELL = 32, MANAGE = 33;
+    static final String BUY = "buy", SELL = "sell", MANAGE = "item";
 
     private final Main plugin;
     private final Map<String, String> barcodes;
-    private final List<Integer> actions = new ArrayList<>(), data = new ArrayList<>();
+    private final List<String> actions = new ArrayList<>();
     private Class<?> api;
 
     SignLink(Main plugin, Map<String, String> barcodes) {
@@ -31,17 +31,20 @@ final class SignLink {
             ClassLoader loader = tokaSigns.getClass().getClassLoader();
             api = Class.forName("dev.toka.signs.Main", true, loader);
             Class<?> action = Class.forName("dev.toka.signs.Main$Action", true, loader);
-            Class<?> provider = Class.forName("dev.toka.signs.Main$DisplayDataProvider", true, loader);
-            for (int type : new int[]{BUY, SELL, MANAGE}) {
+            Class<?> definition = Class.forName("dev.toka.signs.Main$Definition", true, loader);
+            claim(BUY, "signType.buy", "b");
+            claim(SELL, "signType.sell", "s");
+            claim(MANAGE, "signType.item");
+            for (String type : new String[]{BUY, SELL, MANAGE}) {
                 Object execute = Proxy.newProxyInstance(loader, new Class[]{action}, (p, m, a) ->
                         m.getDeclaringClass() == Object.class ? plain(p, m, a) : execute(type, (Player) a[0], a[1]));
-                api.getMethod("registerAction", int.class, action).invoke(null, type, execute);
+                api.getMethod("registerAction", String.class, action).invoke(null, type, execute);
                 actions.add(type);
-                if (type == MANAGE) continue;
-                Object resolve = Proxy.newProxyInstance(loader, new Class[]{provider}, (p, m, a) ->
-                        m.getDeclaringClass() == Object.class ? plain(p, m, a) : display(type, a[1]));
-                api.getMethod("registerDisplayDataProvider", int.class, provider).invoke(null, type, resolve);
-                data.add(type);
+                Object face = Proxy.newProxyInstance(loader, new Class[]{definition}, (p, m, a) ->
+                        m.getDeclaringClass() == Object.class ? plain(p, m, a) : face(type, a[1]));
+                api.getMethod("registerDefinition", String.class, definition).invoke(null, type, face);
+                // The shop window sign has no product to name.
+                if (type.equals(MANAGE)) api.getMethod("registerCodeLines", String.class, int.class).invoke(null, type, 0);
             }
             return true;
         } catch (ReflectiveOperationException | LinkageError | IllegalStateException error) {
@@ -51,14 +54,19 @@ final class SignLink {
         }
     }
 
+    /** The words and the guide of one type; tokaSigns keeps none of them itself. */
+    private void claim(String type, String text, String... aliases) throws ReflectiveOperationException {
+        api.getMethod("registerType", cn.nukkit.plugin.Plugin.class, String.class, String.class, String.class, String[].class)
+                .invoke(null, plugin, type, plugin.messages().text(text + ".name"), plugin.messages().text(text + ".guide"), aliases);
+    }
+
     void unregister() {
         if (api == null) return;
         try {
-            for (int type : actions) api.getMethod("unregisterAction", int.class).invoke(null, type);
-            for (int type : data) api.getMethod("unregisterDisplayDataProvider", int.class).invoke(null, type);
+            for (String word : new String[]{BUY, SELL, MANAGE}) api.getMethod("unregisterType", cn.nukkit.plugin.Plugin.class, String.class).invoke(null, plugin, word);
+            for (String type : actions) api.getMethod("unregisterAction", String.class).invoke(null, type);
         } catch (ReflectiveOperationException | LinkageError ignored) { }
         actions.clear();
-        data.clear();
     }
 
     private static Object plain(Object p, java.lang.reflect.Method m, Object[] a) {
@@ -72,13 +80,13 @@ final class SignLink {
         return plugin.catalogue().get(barcodes.getOrDefault(text, text));
     }
 
-    private boolean execute(int type, Player player, Object record) {
+    private boolean execute(String type, Player player, Object record) {
         try {
-            if (type == MANAGE) { plugin.openWindow(player); return true; }
+            if (type.equals(MANAGE)) { plugin.openWindow(player); return true; }
             Product p = product(record);
             if (p == null) { player.sendMessage(plugin.messages().text("shop.unknown", "?")); return true; }
             if (!faceMatches(player, record)) return true;
-            if (type == BUY) plugin.buy(player, p.key(), p.pack(), true); else plugin.sell(player, p.key(), p.pack());
+            if (type.equals(BUY)) plugin.buy(player, p.key(), p.pack(), true); else plugin.sell(player, p.key(), p.pack());
             return true;
         } catch (ReflectiveOperationException error) { return false; }
     }
@@ -104,18 +112,17 @@ final class SignLink {
         return false;
     }
 
-    /** What the sign shows: the name, the pack and the price of the pack. Null when the sign has nothing to show (the side is closed). */
-    private String display(int type, Object record) {
+    /** The four lines of the sign; null when it has nothing to show (no such product, or that side is closed). */
+    private String[] face(String type, Object record) {
+        var text = plugin.messages();
+        if (type.equals(MANAGE)) return new String[]{text.text("signFace.item"), "", "", ""};
         try {
             Product p = product(record);
             if (p == null) return null;
-            long price = type == BUY ? p.buy() : p.sell();
+            long price = type.equals(BUY) ? p.buy() : p.sell();
             if (price < 1) return null;
-            var json = new com.google.gson.JsonObject();
-            json.addProperty("itemName", p.name(plugin.language()));
-            json.addProperty("quantity", p.pack());
-            json.addProperty("amount", price);
-            return json.toString();
+            return new String[]{text.text("signFace." + type), "§f" + p.name(plugin.language()),
+                    text.text("signFace.price." + type, p.pack(), price), "§e^"};
         } catch (ReflectiveOperationException error) { return null; }
     }
 }

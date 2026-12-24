@@ -210,3 +210,20 @@ entry:
   playerOnly: 'This command is only available in game.'
   menu: '/shop menu Open player menu'
   admin: '/shop admin Open administration'
+signType:
+  buy:
+    name: "Buy"
+    guide: "Line 1 buy (or b), line 2 the product code, lines 3 and 4 empty.\nThe face shows the product, amount and price; a click buys one pack."
+  sell:
+    name: "Sell"
+    guide: "Line 1 sell (or s), line 2 the product code, lines 3 and 4 empty.\nA click sells one pack from your inventory."
+  item:
+    name: "Shop window"
+    guide: "Line 1 item, the rest empty.\nA click opens the shop window."
+signFace:
+  buy: "§r§6[Buy]§r"
+  sell: "§r§e[Sell]§r"
+  item: "§r§a[Shop]§r"
+  price:
+    buy: "§f§a${0} pcs §b${1} silver"
+    sell: "§f§e${0} pcs §b${1} silver"
