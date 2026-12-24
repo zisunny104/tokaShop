@@ -213,10 +213,10 @@ entry:
 signType:
   buy:
     name: "Buy"
-    guide: "Line 1 buy (or b), line 2 the product code, lines 3 and 4 empty.\nThe face shows the product, amount and price; a click buys one pack."
+    guide: "Line 1 buy (or b), line 2 the product code, lines 3 and 4 empty.\nThe face shows the product, amount and price; a click buys one pack.\nProduct codes are shown in the product window of /shop admin."
   sell:
     name: "Sell"
-    guide: "Line 1 sell (or s), line 2 the product code, lines 3 and 4 empty.\nA click sells one pack from your inventory."
+    guide: "Line 1 sell (or s), line 2 the product code, lines 3 and 4 empty.\nA click sells one pack from your inventory.\nProduct codes are shown in the product window of /shop admin."
   item:
     name: "Shop window"
     guide: "Line 1 item, the rest empty.\nA click opens the shop window."
