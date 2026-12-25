@@ -101,3 +101,5 @@ Copyright © zisunny104 與貢獻者。
 `/shop menu` 開啟一般視窗，依原有功能權限提供操作。
 `/shop admin` 開啟管理視窗，需具備對應管理權限。
 後台使用文字指令；視窗需在遊戲內開啟。
+
+更新插件後，`config.yml` 會自動補上新的選項並保留原本的值，舊檔另存為 `config.yml.bak`。
