@@ -227,3 +227,10 @@ signFace:
   price:
     buy: "§f§a${0}個 §b${1}銀幣"
     sell: "§f§e${0}個 §b${1}銀幣"
+npc:
+  open:
+    name: "開啟商店"
+    text: "開啟商店視窗"
+  stall:
+    name: "逛攤位"
+    text: "開啟指定的個人商店（參數 stall）"

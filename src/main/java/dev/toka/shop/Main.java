@@ -57,6 +57,9 @@ public final class Main extends PluginBase {
             }
         }, this);
         linkSigns();
+        var npcs = new NpcLink(this);
+        npcs.register();
+        getServer().getPluginManager().registerEvents(npcs, this);
         suggestCommands();
     }
 
@@ -118,7 +121,7 @@ public final class Main extends PluginBase {
     void namesChanged() { if (stalls != null) getServer().getScheduler().scheduleTask(this, this::suggestCommands); }
 
     /** A stall by the name typed; Tab offers spaces as underscores */
-    private Stall findStall(String typed) {
+    Stall findStall(String typed) {
         Stall stall = stalls.book().byName(typed);
         return stall != null ? stall : stalls.book().byName(typed.replace('_', ' '));
     }
@@ -136,6 +139,29 @@ public final class Main extends PluginBase {
     }
 
     void openWindow(Player player) { window.open(player); }
+
+    /** The shop window for a tokaNPC role; false, with nothing said, when the player may not trade. */
+    boolean openShop(Player player) {
+        if (!player.hasPermission("tokashop.use")) return false;
+        openWindow(player);
+        return true;
+    }
+
+    /** What /shop visit does, for a tokaNPC role; false, with nothing said, when no window can be opened. */
+    boolean visitStall(Player player, String name) {
+        if (stalls == null || !player.hasPermission("tokashop.use")) return false;
+        Stall stall = findStall(name);
+        if (stall == null) return false;
+        stalls.recheck(stall);
+        if (stall.owner.equals(player.getUniqueId())) {
+            if (!player.hasPermission("tokashop.stall")) return false;
+            stallWindow.manage(player, stall);
+        } else {
+            if (!stalls.selling(stall)) return false;
+            stallWindow.visit(player, stall);
+        }
+        return true;
+    }
 
     /** A result line to the chat, and to the top of the screen when that is on (the same as a catalogue trade) */
     void say(Player player, String line) { trade.say(player, line); }

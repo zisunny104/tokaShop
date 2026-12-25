@@ -227,3 +227,10 @@ signFace:
   price:
     buy: "§f§a${0} pcs §b${1} silver"
     sell: "§f§e${0} pcs §b${1} silver"
+npc:
+  open:
+    name: "Open shop"
+    text: "Opens the shop window"
+  stall:
+    name: "Visit a stall"
+    text: "Opens a personal shop (argument stall)"

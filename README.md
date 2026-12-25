@@ -24,6 +24,15 @@ Nukkit 商店插件：圖示視窗、告示牌（`buy` 購買、`sell` 回收、
 | `sell`（或 `s`） | 商品代碼 | 賣出一組 |
 | `item` | 留空 | 開啟商店視窗 |
 
+## NPC 按鈕
+
+有 tokaNPC 時，角色包的按鈕可使用以下動作；沒有 tokaNPC 時不受影響。
+
+| 動作 | 參數 | 作用 |
+| --- | --- | --- |
+| `shop.open` | | 開啟商店視窗，需 `tokashop.use` |
+| `shop.stall` | `stall`（攤位名稱） | 同 `/shop visit`，需 `tokashop.use`；開自己的攤位另需 `tokashop.stall` |
+
 ## 權限與確認
 
 | 權限 | 可用功能 |
@@ -69,6 +78,7 @@ Nukkit 商店插件：圖示視窗、告示牌（`buy` 購買、`sell` 回收、
 | tokaEconomy | 交易付款與貨款結算；服務未就緒時拒絕交易 |
 | tokaDisplay | 交易的頂端提示 |
 | tokaLand | 攤位只能放在自己的領地 |
+| tokaNPC | NPC 按鈕開啟商店與攤位 |
 | tokaRegions | 消費稅存入公有帳戶 |
 | tokaSigns | 商店告示牌 |
 
