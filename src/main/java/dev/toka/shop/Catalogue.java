@@ -92,7 +92,7 @@ public final class Catalogue {
         return p;
     }
 
-    /** Hand-picked button pictures of the top categories, block textures because the client showed the item textures as missing; config window.icons.<category> replaces one, an empty text removes it */
+    /** Hand-picked button pictures of the top categories, block textures because the client showed the item textures as missing; config {@code window.icons.<category>} replaces one, an empty text removes it */
     public static final Map<String, String> ICONS = Map.of(
             "建築", "textures/blocks/planks_oak", "自然", "textures/blocks/sapling_oak", "裝飾", "textures/blocks/bookshelf",
             "材料", "textures/blocks/iron_block", "裝備", "textures/blocks/anvil_base", "食物", "textures/blocks/cake_side");
