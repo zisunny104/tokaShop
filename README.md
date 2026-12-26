@@ -39,6 +39,7 @@ Nukkit 商店插件：圖示視窗、告示牌（`buy` 購買、`sell` 回收、
 | --- | --- |
 | `tokashop.use` | 查價、系統商店買賣及購買攤位商品 |
 | `tokashop.stall` | 建立、管理自己的攤位與庫存 |
+| `tokashop.stall.anywhere` | 沒有 tokaLand 時，可在任何地方放攤位告示牌（預設 OP） |
 | `tokashop.admin` | 管理商品、價格及攤位狀態 |
 
 僅有管理或攤位權限時，主選單只顯示相應入口。提交時重新確認權限；商品管理資料已變更時，需重新開啟編輯。
@@ -52,7 +53,9 @@ Nukkit 商店插件：圖示視窗、告示牌（`buy` 購買、`sell` 回收、
 | `/shop buy\|sell <代碼> [個數]` | 購買、賣出，不寫個數就是一組 |
 | `/shop price <代碼>` | 查詢價格 |
 | `/shop my`、`/shop visit <攤位>` | 管理自己的攤位、逛攤位 |
-| `/shop admin` | 開啟商店管理視窗 |
+| `/shop stall list\|close\|open\|remove [攤位]` | 管理攤位（管理員） |
+| `/shop help [頁碼]` | 完整指令說明 |
+| `/shop admin` | 開啟商店管理視窗（管理員） |
 | `/shop set <代碼> <買價> <賣價>` | 設定每組價格，-1 為關閉那一邊（管理員） |
 | `/shop enable\|disable <代碼>` | 開放、停用品項（管理員） |
 | `/shop status`、`/shop reload` | 查看狀態、重讀設定（管理員） |

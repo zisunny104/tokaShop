@@ -1,7 +1,6 @@
 package dev.toka.shop;
 
 import cn.nukkit.Player;
-import cn.nukkit.form.response.FormResponseSimple;
 import dev.toka.i18n.Messages;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;

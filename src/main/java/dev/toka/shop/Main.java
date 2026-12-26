@@ -215,7 +215,7 @@ public final class Main extends PluginBase {
             try {
                 getDataFolder().mkdirs();
                 java.nio.file.Files.writeString(file.toPath(), "# 個別品項的調整，以商品代碼為鍵。buy、sell 是每組的價格（-1 為關閉）；name 改顯示名稱；disabled: true 整個停用\n"
-                        + "# 例：\n# items:\n#   diamond:\n#     buy: 2500\n#     sell: 1200\n#     name: 鑽石\nitems: {}\n");
+                        + "# 例：\n# items:\n#   D3025:\n#     buy: 2500\n#     sell: 1200\n#     name: 鑽石\nitems: {}\n");
             } catch (IOException ignored) { }
         }
         Map<String, Catalogue.Override> out = new HashMap<>();
@@ -292,7 +292,7 @@ public final class Main extends PluginBase {
         } catch (ReflectiveOperationException | LinkageError unknown) { return 0; }
     }
 
-    /** Tax goes to the configured account; with none set it is simply taken out of circulation */
+    /** Tax goes to the configured account; with none set to the main treasury of tokaRegions, and without either it is only logged */
     void payTax(long tax, String operation) {
         UUID account = taxAccount != null ? taxAccount : treasury();
         if (account != null) money.deposit(account, tax, "tax", operation + ":tax");
